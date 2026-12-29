@@ -1,0 +1,31 @@
+{
+  "files": {
+    "LICENSE": "5b8a27daab997d1ce20d8ea391cadaecbe694d1bf5c371fb99bd944841cf2af1",
+    "README.md": "01bc20dbfb1828bf5e9de7df08161affda3541186d9303dbec9b12090b2972b6",
+    "data/audit_report.json": "698ea0575e5abe47e0da62809a1c109852c16e4368480244c4b50ffd8927b006",
+    "data/dressed_clock_conv.csv": "e8e1d23c305293cefe3b019b58e3eb10617a63f34f175fd416e702af0cfb4dc4",
+    "data/exact_bessel_ed.csv": "8bc4d1d8edd0818680a68e7a5a2fb4bc553c12d00209e2098b577416ceae768b",
+    "data/gl64_spectral_quad.csv": "adbbbcea925c14bcc725d00af2afbfb2ac96803498abe820e0b40d6ab38049d0",
+    "data/results_t1.json": "65e597dbd6afb5fbde59774096c87573696bf06584cd3cd9eccbcbae1a487d38",
+    "data/results_t2.json": "7cf3c6c5584388abb7de7ef4562483d273f7582054e3a69b92beda5a2306134b",
+    "data/results_t3.json": "93122c911ec87d1419096ac10fdc794e4248558c4ccf3bc042e69fc71aaea6de",
+    "data/results_t4.json": "f4490e0306dece92d33990bbcdc5d951e83d51735f933dda746f24ec487344ce",
+    "data/sim_summary.json": "869a5166f7cb08ecc6bdf4dc8d41178ee6d64a18b84235c7f173a997d633d32b",
+    "data/spin_convergence.csv": "1e7e5e353f5ec7e742587db36c523250caa5733389de6b54cff89dc49f86dd8a",
+    "data/table1_lfsr_audit.csv": "f1ec21e11a52d1f2279e71140bf70f23fe30115eec6596f8d00c07e4c54d8b64",
+    "log.md": "9863e762075a55712dfece9a3746acc8b5b021ce054535e83bf30c89261adf15",
+    "proof.md": "fb87e60bc26b52c46cbf226edb0849b9992f5f23eaecc260887747ab5b41c637",
+    "scripts/prove_t1.py": "d9a7fce7d8ee872bd48b7d7c86626e0ddf46424cce7737ea949f3366aa81a494",
+    "scripts/prove_t2.py": "98a4d63ddbf02f333be4b06a2ba802a977059a20b758a445a90995879889b8eb",
+    "scripts/prove_t3.py": "b18955c9446ad52f83a300474b76706d5cf1d947a4e1f6e485648c0662fb80f1",
+    "scripts/prove_t4.py": "b5b16f74cff646c86bff694d09d37dc917c027f70b9027bf8c5ce7591a3151bc",
+    "scripts/prove_t5_audit.py": "be7dc7d27d288827ba3801f033ff4f09435d6e2dcfe6ccab4c343e689557ed0d",
+    "scripts/run_all.py": "228560d4d892ff630360760dd894d94a7969929aaef71c237e5a8e1659c6f197",
+    "src/fk_clock_sim.cpp": "9932d31542272eff44805708f85a95e2ea2694e49716d2c273ae50b4cb1c4bd8",
+    "trace/events.jsonl": "f10ddf62d2b6817334b7090b06accf27482c6ac3695a063ad96cbb1752f989cd",
+    "verify.py": "cddbee57251fd050a94fdd59e9bb2d3d048a62f69656bd13f168d5ba664a5213",
+    "verify.sh": "1f14a97ef54d45e1e611d118c562de685633c4f6a2075f3701096425901d5d92"
+  },
+  "problem": "PC-2076",
+  "schema": "pc-manifest/1"
+}

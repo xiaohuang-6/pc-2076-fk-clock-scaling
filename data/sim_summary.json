@@ -1,0 +1,10 @@
+{
+  "compiler": "ISO C++17 -O2 -Wall -Wextra -Wpedantic -Werror",
+  "max_bessel_identity_err": 1.776358185983288e-15,
+  "max_bulk_constancy_err": 8.335305686695714e-16,
+  "n14_printed_taps_1_2_13_primitive": false,
+  "n14_printed_orbit_len": 4445,
+  "n14_corrected_taps_1_2_12_primitive": true,
+  "n14_corrected_orbit_len": 16383,
+  "status": "PASS"
+}

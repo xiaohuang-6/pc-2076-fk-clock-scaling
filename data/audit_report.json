@@ -1,0 +1,259 @@
+{
+  "checked_by_calculation": [
+    {
+      "claimed": "n=9, taps=[4] is maximal LFSR (orbit 511)",
+      "computed_direct_orbit": 511,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 511,
+      "flagged": false,
+      "id": "AUD-T1-n9",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=10, taps=[3] is maximal LFSR (orbit 1023)",
+      "computed_direct_orbit": 1023,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 1023,
+      "flagged": false,
+      "id": "AUD-T1-n10",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=11, taps=[2] is maximal LFSR (orbit 2047)",
+      "computed_direct_orbit": 2047,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 2047,
+      "flagged": false,
+      "id": "AUD-T1-n11",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=12, taps=[1, 2, 8] is maximal LFSR (orbit 4095)",
+      "computed_direct_orbit": 4095,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 4095,
+      "flagged": false,
+      "id": "AUD-T1-n12",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=13, taps=[1, 2, 5] is maximal LFSR (orbit 8191)",
+      "computed_direct_orbit": 8191,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 8191,
+      "flagged": false,
+      "id": "AUD-T1-n13",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=14, taps=[1, 2, 13] is maximal LFSR (orbit 16383)",
+      "computed_direct_orbit": 4445,
+      "computed_primitive": false,
+      "computed_reason": "x^(2^n-1) != 1",
+      "expected_order": 16383,
+      "flagged": true,
+      "id": "AUD-T1-n14",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=15, taps=[1] is maximal LFSR (orbit 32767)",
+      "computed_direct_orbit": 32767,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 32767,
+      "flagged": false,
+      "id": "AUD-T1-n15",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=16, taps=[1, 3, 12] is maximal LFSR (orbit 65535)",
+      "computed_direct_orbit": 65535,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 65535,
+      "flagged": false,
+      "id": "AUD-T1-n16",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=17, taps=[3] is maximal LFSR (orbit 131071)",
+      "computed_direct_orbit": 131071,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 131071,
+      "flagged": false,
+      "id": "AUD-T1-n17",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=18, taps=[7] is maximal LFSR (orbit 262143)",
+      "computed_direct_orbit": 262143,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 262143,
+      "flagged": false,
+      "id": "AUD-T1-n18",
+      "source": "arXiv:2509.04410v4 Table I (p. 19)"
+    },
+    {
+      "claimed": "n=8, taps=[2,3,4] is maximal LFSR (orbit 255)",
+      "computed_direct_orbit": 255,
+      "computed_primitive": true,
+      "computed_reason": "primitive",
+      "expected_order": 255,
+      "flagged": false,
+      "id": "AUD-FIG3A-n8",
+      "source": "arXiv:2509.04410v4 Fig. 3(a) (p. 10)"
+    },
+    {
+      "claimed": "|diag|=1/511, |off|=2^(n/2)/511",
+      "computed_x1_diag": 0.001956947162426649,
+      "computed_x1_off": 0.04428065948722022,
+      "computed_z1_diag": 0.001956947162426531,
+      "computed_z1_off": 0.044280659487220195,
+      "flagged": false,
+      "id": "AUD-APPD-n9",
+      "max_abs_err": 8.326672684688674e-17,
+      "source": "arXiv:2509.04410v4 Eqs. (D7),(D9),(D14),(D15)"
+    },
+    {
+      "claimed": "1 - d/(1+d) >= 8*2^(-d) holds for d >= 6",
+      "computed_d5_holds": false,
+      "computed_d6_holds": true,
+      "flagged": false,
+      "id": "AUD-THM33-d6",
+      "source": "arXiv:2509.04410v4 Eq. (68) (p. 12)"
+    },
+    {
+      "claimed": "Eq. (50) staircase circuit implements Eq. (49) backward-shift matrix",
+      "computed_match": true,
+      "flagged": false,
+      "id": "AUD-EQ50-MATCH",
+      "source": "arXiv:2509.04410v4 Eqs. (49)-(50) (p. 10)"
+    },
+    {
+      "claimed": "L^2 (1 - cos(2pi n / L)) -> 2 pi^2 n^2",
+      "computed_L10_n1": 19.098300562505255,
+      "computed_cont_n1": 19.739208802178716,
+      "flagged": false,
+      "id": "AUD-6484-DISP",
+      "rel_diff_L10": 0.03246879072492109,
+      "source": "Physics Commons #6484 (Dec 24, 2026) README"
+    }
+  ],
+  "checked_by_calculation_count": 15,
+  "flagged_ids": [
+    "AUD-T1-n14"
+  ],
+  "manual_reading_only_2026_citing_works": [
+    {
+      "date": "2026-02-25",
+      "doi": "10.48550/arxiv.2602.22201",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2602.22201",
+      "title": "Controlled jump in the Clifford hierarchy"
+    },
+    {
+      "date": "2026-06-26",
+      "doi": "10.1103/94cc-zdbl",
+      "kind": "manual_reading_only",
+      "ref": "PhysRev/94cc-zdbl",
+      "title": "Crystalline Spectral Form Factors"
+    },
+    {
+      "date": "2026-06-29",
+      "doi": "10.48550/arxiv.2606.30635",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2606.30635",
+      "title": "Provable random-matrix spectral ramp in a static, geometrically local Hamiltonian"
+    },
+    {
+      "date": "2026-09-01",
+      "doi": "10.48550/arxiv.2609.01605",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2609.01605",
+      "title": "Depth-1 expanders on the unitary group and applications"
+    },
+    {
+      "date": "2026-10-05",
+      "doi": "10.1103/6n9v-b3b7",
+      "kind": "manual_reading_only",
+      "ref": "PhysRev/6n9v-b3b7",
+      "title": "Free Cumulants in Full Eigenstate Thermalization from Boundary Scrambling"
+    },
+    {
+      "date": "2026-10-12",
+      "doi": "10.48550/arxiv.2610.16351",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2610.16351",
+      "title": "Finite-time quantum equilibration from local correlations"
+    },
+    {
+      "date": "2026-10-26",
+      "doi": "10.48550/arxiv.2610.36070",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2610.36070",
+      "title": "Equilibrium Learning of Quantum Circuits"
+    },
+    {
+      "date": "2026-10-30",
+      "doi": "10.1103/dbjp-4b3g",
+      "kind": "manual_reading_only",
+      "ref": "PRXQuantum/dbjp-4b3g",
+      "title": "Quantum matter is weakly entangled at low energies"
+    },
+    {
+      "date": "2026-11-17",
+      "doi": "10.48550/arxiv.2611.22391",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2611.22391",
+      "title": "Strong eigenstate thermalization in Singer-cycle Clifford circuits"
+    },
+    {
+      "date": "2026-12-03",
+      "doi": "10.48550/arxiv.2612.05978",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2612.05978",
+      "title": "The Computational Complexity of Translation Invariant Quantum Systems"
+    },
+    {
+      "date": "2026-12-21",
+      "doi": "10.48550/arxiv.2612.35684",
+      "kind": "manual_reading_only",
+      "ref": "arXiv:2612.35684",
+      "title": "Extensive Nonstabilizerness of Exact Infinite-Temperature Eigenstates"
+    }
+  ],
+  "manual_reading_only_count": 11,
+  "n14_typo_witness": {
+    "candidate_orbit_from_1": 16383,
+    "factor_check_5x7x127": 4445,
+    "factor_degrees": [
+      3,
+      4,
+      7
+    ],
+    "gf2_factorization": "(1 + x^2 + x^3) * (1 + x + x^2 + x^3 + x^4) * (1 + x^2 + x^4 + x^6 + x^7)",
+    "maximal_orbit_2p14_minus_1": 16383,
+    "note": "Checked against arXiv:2509.04410v4 PDF p. 19 Table I PNG crop (paywalled APS PDF not accessed).",
+    "printed_orbit_from_1": 4445,
+    "printed_polynomial": "1 + x + x^2 + x^13 + x^14",
+    "printed_taps": [
+      1,
+      2,
+      13
+    ],
+    "single_digit_primitive_candidate": [
+      1,
+      2,
+      12
+    ]
+  },
+  "status": "PASS",
+  "theorem": "T5_dynamic_primary_source_audit"
+}
