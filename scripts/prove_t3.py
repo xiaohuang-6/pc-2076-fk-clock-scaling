@@ -1,5 +1,6 @@
-"""Theorem 3: Unconditional non-universality and non-factorization via Class B (standard maximal LFSR)
-vs Class C (reversed-CNOT typical dense-tap maximal LFSR), exact tap-count energy law, and conditional Class A benchmark."""
+r"""Theorem 3: Exact Z-vs-X spin-basis anisotropy and unconditional non-factorization in maximal LFSRs
+(Class B = Z-channel, Class C = X-channel / H^{\otimes L}-conjugated Z-channel), exact tap-count energy law,
+and conditional Class A benchmark. (Cross-circuit non-universality claim withdrawn in Round-2 review.)"""
 import json
 import math
 import flint
@@ -579,7 +580,7 @@ def run():
     assert n17_SZ0_s005 > n17_SX0_s005
 
     return {
-        "theorem": "T3_unconditional_class_B_vs_C_non_universality_and_non_factorization",
+        "theorem": "T3_lfsr_ZX_anisotropy_non_factorization_and_tap_law",
         "arb_bloch_vs_haar_checks": bloch_checks,
         "arb_class_b_vs_c_poisson_checks": class_c_checks,
         "sympy_q_pi_sum_rule": int(pi_sum),
