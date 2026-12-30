@@ -139,9 +139,10 @@
       "w_L": 128
     }
   ],
-  "nonseparability_lfsr_n16_M8": {
+  "pointlike_gram_lfsr_n16_M8": {
     "max_eig": 1.0000152590218974,
     "min_eig": 0.9998931868467231,
+    "note": "Lattice-scale Z_{floor(xi L)} vectors only; NOT an obstruction to separable QFTs on smeared fields (paramagnet |+...+> has identical delta Gram matrix).",
     "off_diag": -1.5259021896696422e-05
   },
   "ref_6484_benchmark_ab_01_04": {
@@ -149,9 +150,27 @@
     "heat_lb_tau005": "[0.0644699033968853906420734 +/- 3.70e-26]",
     "markov_lb_Lambda_2D": "0.5000000000"
   },
+  "smeared_sector_separability_check": {
+    "arc_ab": [
+      0.1,
+      0.4
+    ],
+    "arc_cd": [
+      0.5,
+      0.9
+    ],
+    "class_b_disjoint_S1": "0.251086641370208152",
+    "class_c_disjoint_P12": "0.231748718433244612",
+    "class_c_s0_isometry_err": "1.74693e-7",
+    "class_c_s0_isometry_norm": "0.999999825307",
+    "dirichlet_benchmark": "0.0000172753986423100245",
+    "hilbert_space_B": "L^2((c,d)) otimes L^2(S^1) (separable, non-compact heat op)",
+    "hilbert_space_C": "L^2((c,d)) otimes L^2(R, P_{1/2}(k) dk/(2pi)) (separable, non-compact heat op)",
+    "s": "0.2"
+  },
   "status": "PASS",
   "sympy_lfsr_trace_norm_bound": "2**(w + 1 + L/2) / (2**L - 1)",
-  "theorem": "T4_smear_completion_nonseparability_and_bounds",
+  "theorem": "T4_smear_completion_separable_sector_and_bounds",
   "theorem_III3_eq68_checks": [
     {
       "d": 1,

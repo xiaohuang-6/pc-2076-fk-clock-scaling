@@ -1,4 +1,4 @@
-"""Strict verifier for PC-2076: manifest SHA-256, C++17/Python cross-checks, T1-T5 proofs, and 32 tamper tests."""
+"""Strict verifier for PC-2076: manifest SHA-256, C++17/Python cross-checks, T1-T5 proofs, and 36 tamper tests."""
 import csv
 import hashlib
 import json
@@ -99,6 +99,9 @@ def verify_data_and_crosscheck(repo_root: Path):
     # Cross-check C++17 sim_summary & CSVs against Python T1-T5
     assert sim["max_bessel_identity_err"] < 1e-12
     assert sim["max_bulk_constancy_err"] < 1e-12
+    assert sim["class_c_match_mismatches"] == 0
+    assert sim["class_c_n9_energy_err"] < 1e-12
+    assert sim["class_c_max_poisson_err"] < 1e-12
     assert sim["n14_printed_taps_1_2_13_primitive"] is False
     assert sim["n14_printed_orbit_len"] == 4445
     assert sim["n14_corrected_taps_1_2_12_primitive"] is True
@@ -179,12 +182,41 @@ def verify_data_and_crosscheck(repo_root: Path):
     assert abs(sz_L17["pi/2"] - py_bloch[("0.2", "pi/2")]) < 0.06
     assert abs(sz_L17["pi"] - py_bloch[("0.2", "pi")]) < 0.03
 
-    # 4. Exact T4 checks: smear bounds, non-separability, Lemma III.1, Theorem III.3 d=6
+    # Cross-check Class C (reversed-CNOT dense maximal LFSR): existence, matching, Poisson P_{1/2}, and C++17 GL64
+    assert t3["class_c_existence_certificate"]["union_bound_holds_for_all_L_ge_2pow28"] is True
+    assert t3["class_c_matching_lemma_certificate"]["mismatches"] == 0
+    assert t3["class_c_matching_lemma_certificate"]["h2_cnot01_swap_h2_eq_cnot10_swap_err"] < 1e-13
+    assert t3["sympy_poisson_half_norm"] == 1
+    py_c = {(r["s"], r["q"]): parse_arb_mid(r["class_c_poisson_half"]) for r in t3["arb_class_b_vs_c_poisson_checks"]}
+    cc_rows = read_csv_rows(d / "class_c_crosscheck.csv")
+    assert len(cc_rows) == 14
+    for r in cc_rows:
+        if r["check"] == "poisson_half":
+            s_key = "0.2" if abs(float(r["s"]) - 0.2) < 1e-9 else ("1.0" if abs(float(r["s"]) - 1.0) < 1e-9 else "0.05")
+            diff = abs(float(r["cpp_val"]) - py_c[(s_key, r["q"])])
+            assert diff < 1e-11, (r, diff)
+            max_t3_diff = max(max_t3_diff, diff)
+        elif r["check"] == "bulk_x_match":
+            assert int(r["abs_err"]) == 0
+        elif r["check"] == "rev_cnot_n9_SZ0_energy":
+            e_ref = 7.0 * 512.0 / 511.0
+            assert abs(float(r["cpp_val"]) - e_ref) < 1e-12
+            max_t3_diff = max(max_t3_diff, abs(float(r["cpp_val"]) - e_ref))
+    assert float(t3["class_c_nonfactorization_xi_test_s0005"]["drop_at_peak"]) > 0.04
+    assert abs(float(t3["class_c_nonfactorization_xi_test_s0005"]["drop_at_node"])) < 0.005
+    assert float(t3["class_c_nonfactorization_xi_test_s0005"]["class_c_at_xi025_node"]) > float(t3["class_c_nonfactorization_xi_test_s0005"]["class_b_uniform"]) > float(t3["class_c_nonfactorization_xi_test_s0005"]["class_c_at_xi0_peak"])
+    assert t3["n9_sparse_and_dense_Z_X_statevector"]["dense_k7"]["abs_err_X"] < 1e-12
+
+    # 4. Exact T4 checks: smear bounds, pointlike Gram remark, smeared-sector separability, Lemma III.1, Eq. (68)
     assert len(t4["mesoscopic_smear_checks"]) == 5
     for r in t4["mesoscopic_smear_checks"]:
         assert r["lfsr_log2_trace_err_upper"] <= r["log2_target_minus_2log2_wL"]
-    assert t4["nonseparability_lfsr_n16_M8"]["min_eig"] > 0.9998
-    assert t4["nonseparability_lfsr_n16_M8"]["max_eig"] < 1.0001
+    assert t4["pointlike_gram_lfsr_n16_M8"]["min_eig"] > 0.9998
+    assert t4["pointlike_gram_lfsr_n16_M8"]["max_eig"] < 1.0001
+    sep = t4["smeared_sector_separability_check"]
+    assert float(sep["class_c_s0_isometry_err"]) < 1e-6
+    assert float(sep["class_b_disjoint_S1"]) - float(sep["class_c_disjoint_P12"]) > 0.01
+    assert float(sep["class_c_disjoint_P12"]) > float(sep["dirichlet_benchmark"])
     assert [r["d"] for r in t4["theorem_III3_eq68_checks"] if r["holds"]][0] == 6
     assert len(t4["lemma31_arb_table"]) == 10
 
@@ -216,7 +248,7 @@ def verify_data_and_crosscheck(repo_root: Path):
 
 
 def run_tamper_tests() -> int:
-    """Run 32 independent adversarial math/code/manifest tamper tests in an isolated temp copy."""
+    """Run 36 independent adversarial math/code/manifest tamper tests in an isolated temp copy."""
     def must_fail(name: str, mutate_fn):
         with tempfile.TemporaryDirectory() as td:
             dst = Path(td) / "repo"
@@ -284,7 +316,7 @@ def run_tamper_tests() -> int:
         ("20_t3_n14_orbit_flipped", lambda d: mutate_csv(d, "table1_lfsr_audit.csv", lambda s: s.replace("4445", "16383"))),
         ("21_t3_bloch_q0_wrong", lambda d: mutate_json(d, "results_t3.json", lambda o: o["arb_bloch_vs_haar_checks"][4].update({"bloch_val": "0.1"}))),
         ("22_t4_smear_bound_violated", lambda d: mutate_json(d, "results_t4.json", lambda o: o["mesoscopic_smear_checks"][0].update({"lfsr_log2_trace_err_upper": 5.0}))),
-        ("23_t4_nonsep_eig_bad", lambda d: mutate_json(d, "results_t4.json", lambda o: o["nonseparability_lfsr_n16_M8"].update({"min_eig": 0.5}))),
+        ("23_t4_pointlike_eig_bad", lambda d: mutate_json(d, "results_t4.json", lambda o: o["pointlike_gram_lfsr_n16_M8"].update({"min_eig": 0.5}))),
         ("24_t4_thm33_d6_flipped", lambda d: mutate_json(d, "results_t4.json", lambda o: o["theorem_III3_eq68_checks"][5].update({"holds": False}))),
         ("25_t5_clear_n14_flag", lambda d: mutate_json(d, "audit_report.json", lambda o: o.update({"flagged_ids": []}))),
         ("26_t5_wrong_audit_count", lambda d: mutate_json(d, "audit_report.json", lambda o: o.update({"checked_by_calculation_count": 99}))),
@@ -295,6 +327,11 @@ def run_tamper_tests() -> int:
         ("30_inject_pscratch_leak", lambda d: (d / "log.md").write_text((d / "log.md").read_text() + "\n" + "/" + "pscratch/leak\n", encoding="utf-8")),
         ("31_drop_pdf_file", lambda d: (d / "bad.pdf").write_bytes(b"%PDF-1.4")),
         ("32_python_O_refused", None),
+        # Class C & smeared-sector separability tamper tests (4 tests)
+        ("33_t3_class_c_match_err", lambda d: mutate_json(d, "results_t3.json", lambda o: o["class_c_matching_lemma_certificate"].update({"mismatches": 1}))),
+        ("34_t3_class_c_exist_false", lambda d: mutate_json(d, "results_t3.json", lambda o: o["class_c_existence_certificate"].update({"union_bound_holds_for_all_L_ge_2pow28": False}))),
+        ("35_t3_class_c_cpp_poisson_tamper", lambda d: mutate_csv(d, "class_c_crosscheck.csv", lambda s: re.sub(r"(poisson_half,0\.20*,0,)([^,]+),", r"\g<1>0.500000000000000,", s))),
+        ("36_t4_smeared_isometry_bad", lambda d: mutate_json(d, "results_t4.json", lambda o: o["smeared_sector_separability_check"].update({"class_c_s0_isometry_err": "0.1"}))),
     ]
 
     # Fix test 27 properly so it actually corrupts lfsr_max L=8 energy_lhs
@@ -339,7 +376,7 @@ def main():
     if "--skip-tamper" not in sys.argv:
         n_tamper = run_tamper_tests()
     print(f"MANIFEST_OK={n_manifest}")
-    print(f"TAMPER_REJECTED={n_tamper}/32")
+    print(f"TAMPER_REJECTED={n_tamper}/36")
     print(f"CROSSCHECK_DIFFS T1={diffs['max_t1_diff']:.2e} T2={diffs['max_t2_diff']:.2e} T3={diffs['max_t3_diff']:.2e} ED={diffs['max_ed_err']:.2e}")
     print("PYC_COUNT=0 LEAK_HITS=0")
     print("VERIFY_STATUS=PASS")

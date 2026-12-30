@@ -1087,11 +1087,186 @@ int main(int argc, char** argv) {
     }
 
     // =========================================================================
-    // Output 6: sim_summary.json
+    // Output 6: class_c_crosscheck.csv — Independent ISO C++17 verification of
+    //           Class C (reversed-CNOT dense maximal LFSR):
+    //           (a) GL64 Poisson-kernel P_{1/2} integral vs sum 2^{-|d|} cos(qd) T_d(s)
+    //           (b) Exact bulk X-matching & zero isolated-bulk matches (7 sparse/dense models)
+    //           (c) Full-Hilbert-space reversed-CNOT n=9 dense (k=7) S_Z(0) energy == 7*512/511
+    // =========================================================================
+    int class_c_match_mismatches = 0;
+    double class_c_n9_energy_err = 0.0;
+    double class_c_max_poisson_err = 0.0;
+    {
+        auto [glx, glw] = gauss_legendre(64);
+        std::ofstream f(outdir / "class_c_crosscheck.csv");
+        fmt(f);
+        f << "check,s,q,cpp_val,ref_val,abs_err\n";
+        for (double s : {0.05, 0.20, 1.00}) {
+            for (const auto& [qname, q] : std::vector<std::pair<std::string, double>>{
+                     {"0", 0.0}, {"pi/4", 0.25 * PI}, {"pi/2", 0.5 * PI}, {"pi", PI}}) {
+                double series_val = 0.0;
+                for (int d = -25; d <= 25; ++d) {
+                    series_val += std::pow(2.0, -static_cast<double>(std::abs(d))) *
+                                  std::cos(q * static_cast<double>(d)) * triangle_tent_T(s, d);
+                }
+                double kmax = std::min(80.0, 10.0 / std::sqrt(s));
+                auto integrand = [&](double k) {
+                    double snc = (std::abs(k) < 1e-12) ? 1.0 : std::sin(0.5 * k) / (0.5 * k);
+                    double pk = 3.0 / (5.0 - 4.0 * std::cos(k - q));
+                    return std::exp(-0.5 * s * k * k) * snc * snc * pk / (2.0 * PI);
+                };
+                double gl_val = composite_gl64(integrand, -kmax, kmax, 64, glx, glw);
+                double err = std::abs(gl_val - series_val);
+                class_c_max_poisson_err = std::max(class_c_max_poisson_err, err);
+                f << "poisson_half," << s << "," << qname << "," << gl_val << "," << series_val << "," << err << "\n";
+            }
+        }
+        const std::vector<std::pair<int, std::vector<int>>> models = {
+            {11, {2}},
+            {11, {1, 2, 3, 4, 5, 6, 8}},
+            {13, {1, 2, 3, 4, 5, 7, 10}},
+            {14, {1, 2, 12}},
+            {15, {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14}},
+            {16, {3, 4, 5, 6, 9, 12, 15}},
+            {17, {1, 2, 3, 5, 6, 9, 14, 15, 16}},
+        };
+        int bulk_checked = 0;
+        for (const auto& [n, taps] : models) {
+            if (!is_primitive_taps(n, taps)) {
+                ++class_c_match_mismatches;
+                continue;
+            }
+            std::vector<int> a(static_cast<size_t>(n), 0);
+            for (int tp : taps) a[static_cast<size_t>(tp)] = 1;
+            std::vector<uint64_t> x1(static_cast<size_t>(n), 0ULL);
+            for (int y = 0; y < n; ++y) x1[static_cast<size_t>(y)] = lfsr_pauli_at(1ULL << y, 0ULL, y + 1, n, taps).first;
+            for (int y1 = 1; y1 < n - 1; ++y1) {
+                for (int y2 = 1; y2 < n - 1; ++y2) {
+                    int wmax = n - 2 - std::max(y1, y2);
+                    for (int w = -wmax; w <= wmax; ++w) {
+                        uint64_t lhs_m = lfsr_pauli_at(1ULL << y1, 0ULL, y1 + 1 + w * n, n, taps).first;
+                        bool lhs = (lhs_m == x1[static_cast<size_t>(y2)]);
+                        bool rhs = false;
+                        if (w == y2 - y1) {
+                            rhs = true;
+                            int lo = std::min(y1, y2), hi = std::max(y1, y2);
+                            for (int j = lo + 1; j <= hi; ++j) {
+                                if (a[static_cast<size_t>(j)] != 0) { rhs = false; break; }
+                            }
+                        }
+                        if (lhs != rhs) ++class_c_match_mismatches;
+                        ++bulk_checked;
+                    }
+                }
+            }
+            int W = std::max(1, (n - 3) / 4);
+            for (int y1 = W + 1; y1 < n - 1 - W; ++y1) {
+                uint64_t x0 = lfsr_pauli_at(1ULL << y1, 0ULL, y1, n, taps).first;
+                if (x0 != 1ULL) ++class_c_match_mismatches;
+                for (int y2 = W + 1; y2 < n - 1 - W; ++y2) {
+                    for (int w = -W; w <= W; ++w) {
+                        if (lfsr_pauli_at(1ULL << y2, 0ULL, y2 + 1 + w * n, n, taps).first == x0) {
+                            ++class_c_match_mismatches;
+                        }
+                    }
+                }
+            }
+        }
+        f << "bulk_x_match,0,all," << bulk_checked << "," << bulk_checked << "," << class_c_match_mismatches << "\n";
+
+        {
+            const int L = 9;
+            const std::vector<int> taps = {1, 3, 4, 5, 6, 7, 8};
+            const int dim = 1 << L;
+            const int ord = dim - 1;
+            std::vector<bool> tap_m(static_cast<size_t>(L - 1), false);
+            for (int tp : taps) tap_m[static_cast<size_t>(tp - 1)] = true;
+            auto rev_cnot_gate = [](bool has_tap) {
+                Mat4 M{};
+                for (int col = 0; col < 4; ++col) {
+                    int bi = (col >> 1) & 1;
+                    int bj = col & 1;
+                    std::swap(bi, bj);
+                    if (has_tap) bi ^= bj;
+                    M[2 * bi + bj][col] = cd(1.0, 0.0);
+                }
+                return M;
+            };
+            std::vector<Mat4> gates;
+            for (int t = 0; t < L - 1; ++t) gates.push_back(rev_cnot_gate(tap_m[static_cast<size_t>(t)]));
+            gates.push_back(Mat4{{{cd(1), 0, 0, 0}, {0, cd(1), 0, 0}, {0, 0, cd(1), 0}, {0, 0, 0, cd(1)}}});
+            std::vector<cd> psi1(static_cast<size_t>(dim), cd(0.0, 0.0));
+            const double norm = 1.0 / std::sqrt(static_cast<double>(ord));
+            uint64_t zcur = 1ULL;
+            for (int j = 0; j < ord; ++j) {
+                uint64_t idx = 0ULL;
+                for (int b = 0; b < L; ++b) {
+                    if ((zcur >> b) & 1ULL) idx |= (1ULL << (L - 1 - b));
+                }
+                psi1[static_cast<size_t>(idx)] = norm * std::polar(1.0, 2.0 * PI * static_cast<double>(j) / static_cast<double>(ord));
+                zcur = lfsr_step(zcur, L, taps);
+            }
+            const double inv_sqrt2 = 1.0 / SQRT2;
+            for (int bit = 0; bit < L; ++bit) {
+                int step = 1 << bit;
+                for (int base = 0; base < dim; base += 2 * step) {
+                    for (int k = 0; k < step; ++k) {
+                        cd u = psi1[static_cast<size_t>(base + k)];
+                        cd v = psi1[static_cast<size_t>(base + k + step)];
+                        psi1[static_cast<size_t>(base + k)] = (u + v) * inv_sqrt2;
+                        psi1[static_cast<size_t>(base + k + step)] = (u - v) * inv_sqrt2;
+                    }
+                }
+            }
+            cd eval1 = std::polar(1.0, -2.0 * PI / static_cast<double>(ord));
+            cd twist = std::conj(eval1);
+            std::vector<std::vector<cd>> Upsi(static_cast<size_t>(L), psi1);
+            for (int t = 0; t < L - 1; ++t) {
+                Upsi[static_cast<size_t>(t + 1)] = Upsi[static_cast<size_t>(t)];
+                apply_gate_vec(gates[static_cast<size_t>(t)], t, L, false, Upsi[static_cast<size_t>(t + 1)]);
+            }
+            std::vector<cd> sv(static_cast<size_t>(L * dim), cd(0.0, 0.0));
+            const double inv_sqrtL = 1.0 / std::sqrt(static_cast<double>(L));
+            for (int t = 0; t < L; ++t) {
+                for (int st = 0; st < dim; ++st) {
+                    int ones = 0;
+                    for (int b = 0; b < L; ++b) ones += (st >> b) & 1;
+                    double sz0 = static_cast<double>(L - 2 * ones) * inv_sqrtL;
+                    sv[static_cast<size_t>(t * dim + st)] = inv_sqrtL * sz0 * Upsi[static_cast<size_t>(t)][static_cast<size_t>(st)];
+                }
+            }
+            double E_sz0 = 0.0;
+            for (int t = 0; t < L; ++t) {
+                int tp = (t + 1) % L;
+                std::vector<cd> buf(static_cast<size_t>(dim));
+                for (int st = 0; st < dim; ++st) buf[static_cast<size_t>(st)] = sv[static_cast<size_t>(t * dim + st)];
+                if (t < L - 1) apply_gate_vec(gates[static_cast<size_t>(t)], t, L, false, buf);
+                else for (cd& z : buf) z *= twist;
+                // Per-tick positive-semidefinite residual 0.5 * ||sv[tp] - u_t sv[t]||^2 avoids diag/hop cancellation & summation drift
+                double tick_res = 0.0, comp = 0.0;
+                for (int st = 0; st < dim; ++st) {
+                    double y = std::norm(sv[static_cast<size_t>(tp * dim + st)] - buf[static_cast<size_t>(st)]) - comp;
+                    double s = tick_res + y;
+                    comp = (s - tick_res) - y;
+                    tick_res = s;
+                }
+                E_sz0 += 0.5 * static_cast<double>(L * L) * tick_res;
+            }
+            double E_ref = 7.0 * (512.0 / 511.0);
+            class_c_n9_energy_err = std::abs(E_sz0 - E_ref);
+            f << "rev_cnot_n9_SZ0_energy,0,0," << E_sz0 << "," << E_ref << "," << class_c_n9_energy_err << "\n";
+        }
+    }
+
+    // =========================================================================
+    // Output 7: sim_summary.json
     // =========================================================================
     {
         std::ofstream f(outdir / "sim_summary.json");
         f << std::setprecision(15) << "{\n"
+          << "  \"class_c_match_mismatches\": " << class_c_match_mismatches << ",\n"
+          << "  \"class_c_max_poisson_err\": " << std::scientific << class_c_max_poisson_err << ",\n"
+          << "  \"class_c_n9_energy_err\": " << std::scientific << class_c_n9_energy_err << ",\n"
           << "  \"compiler\": \"ISO C++17 -O2 -Wall -Wextra -Wpedantic -Werror\",\n"
           << "  \"max_bessel_identity_err\": " << std::scientific << max_bessel_err << ",\n"
           << "  \"max_bulk_constancy_err\": " << std::scientific << max_constancy_err << ",\n"
@@ -1102,12 +1277,19 @@ int main(int argc, char** argv) {
           << "  \"status\": \"PASS\"\n"
           << "}\n";
     }
-    if (max_bessel_err > 1e-12 || max_constancy_err > 1e-12) {
+    if (max_bessel_err > 1e-12 || max_constancy_err > 1e-12 ||
+        class_c_match_mismatches != 0 || class_c_n9_energy_err > 1e-12 ||
+        class_c_max_poisson_err > 1e-12) {
         std::cerr << "FAIL: max_bessel_err=" << max_bessel_err
-                  << " max_constancy_err=" << max_constancy_err << "\n";
+                  << " max_constancy_err=" << max_constancy_err
+                  << " class_c_match_mismatches=" << class_c_match_mismatches
+                  << " class_c_n9_energy_err=" << class_c_n9_energy_err
+                  << " class_c_max_poisson_err=" << class_c_max_poisson_err << "\n";
         return 2;
     }
     std::cout << "CPP17_OK max_bessel_err=" << std::scientific << max_bessel_err
-              << " max_constancy_err=" << max_constancy_err << "\n";
+              << " max_constancy_err=" << max_constancy_err
+              << " class_c_poisson_err=" << class_c_max_poisson_err
+              << " class_c_n9_err=" << class_c_n9_energy_err << "\n";
     return 0;
 }
